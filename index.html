@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home — Clien-t-odo-list</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="page-wrapper">
+
+    <!-- ── Navigation ── -->
+    <nav class="navbar">
+      <div class="container">
+        <div class="navbar-inner">
+          <a href="index.html" class="nav-brand">
+            <span class="brand-icon">✅</span>
+            Clien-t-odo-list
+          </a>
+          <ul class="nav-links">
+            <li><a href="index.html"  class="nav-link">🏠 Home</a></li>
+            <li><a href="add.html"    class="nav-link">➕ Add Task</a></li>
+            <li><a href="todos.html"  class="nav-link">📋 My Tasks</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ── Main ── -->
+    <main>
+      <div class="container">
+
+        <!-- Hero Banner -->
+        <div class="hero">
+          <h2>Welcome to your To-Do List 👋</h2>
+          <p>Stay organised, meet your deadlines and tick off every task. Add tasks, set priorities and track your progress — all in one place.</p>
+          <div class="hero-actions">
+            <a href="add.html"   class="btn btn-white">➕ Add a Task</a>
+            <a href="todos.html" class="btn btn-ghost">📋 View All Tasks</a>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card accent-primary">
+            <div class="stat-icon">📝</div>
+            <div class="stat-value" id="stat-total">0</div>
+            <div class="stat-label">Total Tasks</div>
+          </div>
+          <div class="stat-card accent-warning">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-value" id="stat-active">0</div>
+            <div class="stat-label">Active Tasks</div>
+          </div>
+          <div class="stat-card accent-success">
+            <div class="stat-icon">🎉</div>
+            <div class="stat-value" id="stat-done">0</div>
+            <div class="stat-label">Completed</div>
+          </div>
+          <div class="stat-card accent-danger">
+            <div class="stat-icon">⚠️</div>
+            <div class="stat-value" id="stat-overdue">0</div>
+            <div class="stat-label">Overdue</div>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="card" style="margin-bottom:2rem;" id="progress-card">
+          <div class="card-title">Overall Progress</div>
+          <div style="display:flex;justify-content:space-between;font-size:.85rem;color:var(--text-muted);margin-bottom:.3rem;">
+            <span id="progress-label">0 of 0 tasks completed</span>
+            <span id="progress-pct">0%</span>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- Two-column layout -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;" class="home-cols">
+
+          <!-- Quick Add -->
+          <div class="card">
+            <div class="card-title">⚡ Quick Add</div>
+            <form id="quick-add-form" novalidate>
+              <div class="form-group">
+                <label class="form-label" for="quick-title">Task Title <span class="required">*</span></label>
+                <input type="text" id="quick-title" class="form-control" placeholder="What needs to be done?" maxlength="120">
+                <div class="form-error" id="quick-title-error">Please enter a task title.</div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="quick-priority">Priority</label>
+                  <select id="quick-priority" class="form-control">
+                    <option value="low">🟢 Low</option>
+                    <option value="medium" selected>🟡 Medium</option>
+                    <option value="high">🔴 High</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="quick-due">Due Date</label>
+                  <input type="date" id="quick-due" class="form-control">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">➕ Add Task</button>
+            </form>
+          </div>
+
+          <!-- Recent Tasks -->
+          <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+              <span class="card-title" style="margin-bottom:0;">🕐 Recent Tasks</span>
+              <a href="todos.html" class="btn btn-outline btn-sm">View All</a>
+            </div>
+            <div id="recent-list" class="recent-list">
+              <!-- Populated by JavaScript -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Recommendations -->
+        <div class="card" style="margin-top:2rem;">
+          <div class="card-title">💡 What a great to-do list should have</div>
+          <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:1.25rem;">
+            Based on common client requirements, here are the key features to consider as you grow this app:
+          </p>
+          <div class="rec-grid" id="rec-grid">
+            <!-- Populated by JavaScript -->
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <div class="container">
+        <p>Clien-t-odo-list &mdash; built with HTML, CSS &amp; JavaScript &bull; data stored locally in your browser</p>
+      </div>
+    </footer>
+
+  </div><!-- end page-wrapper -->
+
+  <script src="js/app.js"></script>
+  <script>
+    // ── Page Script: Home ──
+
+    const RECOMMENDATIONS = [
+      { icon: '✅', title: 'Task Completion',        desc: 'Check off tasks as done. Show a completion count and progress bar so clients see momentum.' },
+      { icon: '🔴', title: 'Priority Levels',        desc: 'High / Medium / Low priority so clients tackle the most important work first.' },
+      { icon: '📅', title: 'Due Dates & Reminders',  desc: 'Set deadlines and highlight overdue or due-today items. In-browser reminders keep clients on track.' },
+      { icon: '🗂️', title: 'Categories & Tags',       desc: 'Organise tasks by project or topic (e.g. Work, Personal, Shopping) for better clarity.' },
+      { icon: '🔍', title: 'Search & Filter',         desc: 'Quickly find any task with a search bar; filter by status, priority or category.' },
+      { icon: '📝', title: 'Task Descriptions',       desc: 'Optional notes/details field for each task — clients often need context, not just a title.' },
+      { icon: '✏️', title: 'Edit Existing Tasks',     desc: 'Allow updating any field after creation. Plans change — the list should too.' },
+      { icon: '🗑️', title: 'Delete & Archive',        desc: 'Remove unwanted tasks or archive completed ones to keep the active list clean.' },
+      { icon: '📊', title: 'Progress Dashboard',      desc: 'A summary view (stats cards + progress bar) motivates clients by showing how far they\'ve come.' },
+      { icon: '💾', title: 'Data Persistence',        desc: 'Tasks should survive page refreshes. Use localStorage now; upgrade to a database for multi-device sync.' },
+      { icon: '📱', title: 'Mobile-Friendly Design',  desc: 'Responsive layout so clients can manage tasks from their phone or tablet.' },
+      { icon: '🔔', title: 'Notifications',           desc: 'Browser notifications or badge counts remind clients of upcoming and overdue items.' },
+    ];
+
+    function renderRecommendations() {
+      const grid = document.getElementById('rec-grid');
+      grid.innerHTML = RECOMMENDATIONS.map(r => `
+        <div class="rec-card">
+          <div class="rec-icon">${r.icon}</div>
+          <div class="rec-title">${r.title}</div>
+          <div class="rec-desc">${r.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderStats() {
+      const s = getStats();
+      document.getElementById('stat-total').textContent  = s.total;
+      document.getElementById('stat-active').textContent = s.active;
+      document.getElementById('stat-done').textContent   = s.done;
+      document.getElementById('stat-overdue').textContent = s.overdue;
+
+      const pct = s.total > 0 ? Math.round((s.done / s.total) * 100) : 0;
+      document.getElementById('progress-bar').style.width = pct + '%';
+      document.getElementById('progress-pct').textContent  = pct + '%';
+      document.getElementById('progress-label').textContent =
+        `${s.done} of ${s.total} task${s.total !== 1 ? 's' : ''} completed`;
+    }
+
+    function renderRecent() {
+      const container = document.getElementById('recent-list');
+      const todos = loadTodos().filter(t => !t.completed).slice(0, 6);
+      if (todos.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="padding:1.5rem 0;">
+            <div class="empty-icon">🌟</div>
+            <h3>All clear!</h3>
+            <p>No active tasks — add one with Quick Add.</p>
+          </div>`;
+        return;
+      }
+      container.innerHTML = todos.map(t => `
+        <div class="recent-item" data-priority="${t.priority}">
+          <span class="recent-dot"></span>
+          <span class="recent-text">${escapeHtml(t.title)}</span>
+          <span class="recent-date">${relativeCreated(t.createdAt)}</span>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g,'&amp;')
+        .replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;')
+        .replace(/'/g,'&#39;');
+    }
+
+    // Quick-add form
+    document.getElementById('quick-add-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const titleEl = document.getElementById('quick-title');
+      const errEl   = document.getElementById('quick-title-error');
+      if (!titleEl.value.trim()) {
+        errEl.classList.add('visible');
+        titleEl.focus();
+        return;
+      }
+      errEl.classList.remove('visible');
+      addTodo({
+        title:    titleEl.value,
+        priority: document.getElementById('quick-priority').value,
+        dueDate:  document.getElementById('quick-due').value,
+      });
+      titleEl.value = '';
+      document.getElementById('quick-due').value = '';
+      renderStats();
+      renderRecent();
+      showToast('Task added! ✅', 'success');
+    });
+
+    // Init
+    renderStats();
+    renderRecent();
+    renderRecommendations();
+  </script>
+
+  <style>
+    @media (max-width: 640px) {
+      .home-cols { grid-template-columns: 1fr !important; }
+    }
+  </style>
+
+</body>
+</html>
