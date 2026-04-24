@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Tasks — Clien-t-odo-list</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="page-wrapper">
+
+    <!-- ── Navigation ── -->
+    <nav class="navbar">
+      <div class="container">
+        <div class="navbar-inner">
+          <a href="index.html" class="nav-brand">
+            <span class="brand-icon">✅</span>
+            Clien-t-odo-list
+          </a>
+          <ul class="nav-links">
+            <li><a href="index.html"  class="nav-link">🏠 Home</a></li>
+            <li><a href="add.html"    class="nav-link">➕ Add Task</a></li>
+            <li><a href="todos.html"  class="nav-link">📋 My Tasks</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ── Main ── -->
+    <main>
+      <div class="container">
+
+        <!-- Page Header -->
+        <div class="page-header">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+            <div>
+              <h1>📋 My Tasks</h1>
+              <p id="header-subtitle">Loading…</p>
+            </div>
+            <a href="add.html" class="btn btn-primary">➕ Add Task</a>
+          </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="card" style="margin-bottom:1.25rem;">
+          <div class="toolbar" style="margin-bottom:.75rem;">
+            <!-- Search -->
+            <div class="search-wrap">
+              <span class="search-icon">🔍</span>
+              <input
+                type="search"
+                id="search-input"
+                class="form-control"
+                placeholder="Search tasks…"
+                autocomplete="off"
+              >
+            </div>
+            <!-- Sort -->
+            <div class="form-group" style="margin-bottom:0;min-width:170px;">
+              <select id="sort-select" class="form-control">
+                <option value="newest">🕐 Newest first</option>
+                <option value="oldest">🕑 Oldest first</option>
+                <option value="priority">🔴 Priority (High → Low)</option>
+                <option value="due">📅 Due date (soonest)</option>
+                <option value="alpha">🔤 A → Z</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Filter buttons -->
+          <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;">
+            <span style="font-size:.8rem;color:var(--text-muted);font-weight:600;">Status:</span>
+            <div class="filter-group" id="status-filters">
+              <button class="filter-btn active" data-filter="active">⏳ Active</button>
+              <button class="filter-btn" data-filter="completed">✅ Completed</button>
+              <button class="filter-btn" data-filter="all">📋 All</button>
+            </div>
+
+            <span style="font-size:.8rem;color:var(--text-muted);font-weight:600;margin-left:.5rem;">Priority:</span>
+            <div class="filter-group" id="priority-filters">
+              <button class="filter-btn active" data-prio="all">All</button>
+              <button class="filter-btn" data-prio="high">🔴 High</button>
+              <button class="filter-btn" data-prio="medium">🟡 Medium</button>
+              <button class="filter-btn" data-prio="low">🟢 Low</button>
+            </div>
+
+            <!-- Category filter (populated by JS) -->
+            <span style="font-size:.8rem;color:var(--text-muted);font-weight:600;margin-left:.5rem;display:none;" id="cat-filter-label">Category:</span>
+            <div class="filter-group" id="category-filters"></div>
+          </div>
+        </div>
+
+        <!-- Batch actions bar (shows when items checked — future UX hook) -->
+        <div id="batch-bar" style="display:none;"></div>
+
+        <!-- Todo List -->
+        <div id="todo-list" class="todo-list">
+          <!-- Populated by JavaScript -->
+        </div>
+
+        <!-- Pagination (simple show-more) -->
+        <div id="show-more-wrap" style="text-align:center;margin-top:1.25rem;display:none;">
+          <button id="show-more-btn" class="btn btn-outline">Show more tasks ↓</button>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Inline Edit Modal -->
+    <div id="edit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:500;align-items:center;justify-content:center;padding:1rem;">
+      <div class="card" style="max-width:520px;width:100%;max-height:90vh;overflow-y:auto;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+          <h2 style="font-size:1.1rem;font-weight:700;">✏️ Edit Task</h2>
+          <button id="modal-close" class="btn-icon" style="font-size:1.2rem;" aria-label="Close">✕</button>
+        </div>
+        <form id="edit-form" novalidate>
+          <input type="hidden" id="edit-id">
+          <div class="form-group">
+            <label class="form-label" for="edit-title">Title <span class="required">*</span></label>
+            <input type="text" id="edit-title" class="form-control" maxlength="120">
+            <div class="form-error" id="edit-title-error">Please enter a title.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-desc">Description</label>
+            <textarea id="edit-desc" class="form-control"></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="edit-priority">Priority</label>
+              <select id="edit-priority" class="form-control">
+                <option value="low">🟢 Low</option>
+                <option value="medium">🟡 Medium</option>
+                <option value="high">🔴 High</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edit-category">Category</label>
+              <input type="text" id="edit-category" class="form-control" maxlength="40">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-due">Due Date</label>
+            <input type="date" id="edit-due" class="form-control">
+          </div>
+          <div style="display:flex;gap:.75rem;">
+            <button type="submit" class="btn btn-primary" style="flex:1;">💾 Save Changes</button>
+            <button type="button" id="modal-cancel" class="btn btn-outline">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <div class="container">
+        <p>Clien-t-odo-list &mdash; built with HTML, CSS &amp; JavaScript &bull; data stored locally in your browser</p>
+      </div>
+    </footer>
+
+  </div><!-- end page-wrapper -->
+
+  <script src="js/app.js"></script>
+  <script>
+    // ── Page Script: My Tasks ──
+
+    const PAGE_SIZE = 10;
+    let visibleCount = PAGE_SIZE;
+
+    // Active filter state
+    let filterStatus   = 'active';
+    let filterPriority = 'all';
+    let filterCategory = 'all';
+    let searchQuery    = '';
+    let sortOrder      = 'newest';
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g,'&amp;')
+        .replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;')
+        .replace(/'/g,'&#39;');
+    }
+
+    // ── Get filtered & sorted list ──
+    function getFiltered() {
+      let todos = loadTodos();
+
+      // Status filter
+      if (filterStatus === 'active')    todos = todos.filter(t => !t.completed);
+      if (filterStatus === 'completed') todos = todos.filter(t => t.completed);
+
+      // Priority filter
+      if (filterPriority !== 'all') todos = todos.filter(t => t.priority === filterPriority);
+
+      // Category filter
+      if (filterCategory !== 'all') todos = todos.filter(t => t.category === filterCategory);
+
+      // Search
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        todos = todos.filter(t =>
+          t.title.toLowerCase().includes(q) ||
+          (t.description || '').toLowerCase().includes(q) ||
+          (t.category    || '').toLowerCase().includes(q)
+        );
+      }
+
+      // Sort
+      const PRIO_ORD = { high: 0, medium: 1, low: 2 };
+      todos.sort((a, b) => {
+        switch (sortOrder) {
+          case 'oldest':   return new Date(a.createdAt) - new Date(b.createdAt);
+          case 'priority': return PRIO_ORD[a.priority] - PRIO_ORD[b.priority];
+          case 'due':
+            if (!a.dueDate && !b.dueDate) return 0;
+            if (!a.dueDate) return 1;
+            if (!b.dueDate) return -1;
+            return new Date(a.dueDate) - new Date(b.dueDate);
+          case 'alpha':    return a.title.localeCompare(b.title);
+          default:         return new Date(b.createdAt) - new Date(a.createdAt);
+        }
+      });
+
+      return todos;
+    }
+
+    // ── Build a single todo item HTML ──
+    function buildTodoHtml(t) {
+      const catBadge = t.category
+        ? `<span class="badge badge-category">🗂️ ${escapeHtml(t.category)}</span>`
+        : '';
+
+      return `
+        <div class="todo-item ${t.completed ? 'completed' : ''}" data-id="${escapeHtml(t.id)}" data-priority="${escapeHtml(t.priority)}">
+          <input
+            type="checkbox"
+            class="todo-check"
+            aria-label="Mark complete"
+            data-action="toggle"
+            ${t.completed ? 'checked' : ''}
+          >
+          <div class="todo-body">
+            <div class="todo-title">${escapeHtml(t.title)}</div>
+            ${t.description ? `<div class="todo-desc">${escapeHtml(t.description)}</div>` : ''}
+            <div class="todo-meta">
+              ${priorityBadgeHtml(t.priority)}
+              ${catBadge}
+              ${dueBadgeHtml(t.dueDate)}
+              <span style="font-size:.75rem;color:var(--text-muted);">Added ${relativeCreated(t.createdAt)}</span>
+            </div>
+          </div>
+          <div class="todo-actions">
+            <button class="btn-icon" title="Edit task"   data-action="edit">✏️</button>
+            <button class="btn-icon" title="Delete task" data-action="delete">🗑️</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ── Delegated event handler for todo list items ──
+    function attachTodoListeners() {
+      const list = document.getElementById('todo-list');
+      list.addEventListener('change', function(e) {
+        if (e.target.dataset.action !== 'toggle') return;
+        const id = e.target.closest('[data-id]').dataset.id;
+        toggleComplete(id, e.target.checked);
+      });
+      list.addEventListener('click', function(e) {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const id = btn.closest('[data-id]').dataset.id;
+        if (btn.dataset.action === 'edit')   openEditModal(id);
+        if (btn.dataset.action === 'delete') confirmDelete(id);
+      });
+    }
+    attachTodoListeners();
+
+    // ── Render list ──
+    function render() {
+      const todos   = getFiltered();
+      const visible = todos.slice(0, visibleCount);
+      const list    = document.getElementById('todo-list');
+
+      if (visible.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">🎯</div>
+            <h3>No tasks found</h3>
+            <p>${searchQuery ? 'Try a different search term or clear the filters.' : 'Add your first task to get started.'}</p>
+            <a href="add.html" class="btn btn-primary">➕ Add a Task</a>
+          </div>`;
+      } else {
+        list.innerHTML = visible.map(buildTodoHtml).join('');
+      }
+
+      // Show-more button
+      const wrap = document.getElementById('show-more-wrap');
+      if (todos.length > visibleCount) {
+        wrap.style.display = '';
+        document.getElementById('show-more-btn').textContent =
+          `Show more (${todos.length - visibleCount} remaining) ↓`;
+      } else {
+        wrap.style.display = 'none';
+      }
+
+      // Subtitle
+      const s = getStats();
+      const count = todos.length;
+      document.getElementById('header-subtitle').textContent =
+        `${s.active} active · ${s.done} completed · ${s.overdue} overdue`;
+
+      updateCategoryFilters();
+    }
+
+    // ── Category filter buttons ──
+    function updateCategoryFilters() {
+      const cats = [...new Set(loadTodos().map(t => t.category).filter(Boolean))];
+      const label = document.getElementById('cat-filter-label');
+      const wrap  = document.getElementById('category-filters');
+      if (cats.length === 0) {
+        label.style.display = 'none';
+        wrap.innerHTML = '';
+        return;
+      }
+      label.style.display = '';
+      const allActive = filterCategory === 'all';
+      wrap.innerHTML = `
+        <button class="filter-btn ${allActive ? 'active' : ''}" data-cat="all">All</button>
+        ${cats.map(c => `
+          <button class="filter-btn ${filterCategory === c ? 'active' : ''}" data-cat="${escapeHtml(c)}">
+            🗂️ ${escapeHtml(c)}
+          </button>`).join('')}
+      `;
+      wrap.querySelectorAll('[data-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterCategory = btn.dataset.cat;
+          visibleCount = PAGE_SIZE;
+          render();
+        });
+      });
+    }
+
+    // ── Complete toggle ──
+    function toggleComplete(id, checked) {
+      updateTodo(id, { completed: checked });
+      showToast(checked ? 'Task completed! 🎉' : 'Task marked as active.', checked ? 'success' : 'default');
+      render();
+    }
+
+    // ── Delete ──
+    function confirmDelete(id) {
+      const t = getTodo(id);
+      if (!t) return;
+      if (!window.confirm(`Delete "${t.title}"? This cannot be undone.`)) return;
+      deleteTodo(id);
+      showToast('Task deleted.', 'error');
+      render();
+    }
+
+    // ── Edit modal ──
+    const modal = document.getElementById('edit-modal');
+
+    function openEditModal(id) {
+      const t = getTodo(id);
+      if (!t) return;
+      document.getElementById('edit-id').value       = t.id;
+      document.getElementById('edit-title').value    = t.title;
+      document.getElementById('edit-desc').value     = t.description || '';
+      document.getElementById('edit-priority').value = t.priority;
+      document.getElementById('edit-category').value = t.category || '';
+      document.getElementById('edit-due').value      = t.dueDate || '';
+      document.getElementById('edit-title-error').classList.remove('visible');
+      modal.style.display = 'flex';
+      document.getElementById('edit-title').focus();
+    }
+
+    function closeModal() { modal.style.display = 'none'; }
+
+    document.getElementById('modal-close').addEventListener('click',  closeModal);
+    document.getElementById('modal-cancel').addEventListener('click', closeModal);
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+    document.getElementById('edit-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const titleEl = document.getElementById('edit-title');
+      const errEl   = document.getElementById('edit-title-error');
+      if (!titleEl.value.trim()) {
+        errEl.classList.add('visible');
+        titleEl.focus();
+        return;
+      }
+      errEl.classList.remove('visible');
+      updateTodo(document.getElementById('edit-id').value, {
+        title:       titleEl.value.trim(),
+        description: document.getElementById('edit-desc').value.trim(),
+        priority:    document.getElementById('edit-priority').value,
+        category:    document.getElementById('edit-category').value.trim(),
+        dueDate:     document.getElementById('edit-due').value,
+      });
+      closeModal();
+      showToast('Task updated! ✅', 'success');
+      render();
+    });
+
+    // ── Keyboard: ESC closes modal ──
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    // ── Filter & search wiring ──
+    document.getElementById('status-filters').querySelectorAll('[data-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('status-filters').querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        filterStatus = btn.dataset.filter;
+        visibleCount = PAGE_SIZE;
+        render();
+      });
+    });
+
+    document.getElementById('priority-filters').querySelectorAll('[data-prio]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('priority-filters').querySelectorAll('[data-prio]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        filterPriority = btn.dataset.prio;
+        visibleCount = PAGE_SIZE;
+        render();
+      });
+    });
+
+    let searchTimer;
+    document.getElementById('search-input').addEventListener('input', function() {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        searchQuery  = this.value.trim();
+        visibleCount = PAGE_SIZE;
+        render();
+      }, 200);
+    });
+
+    document.getElementById('sort-select').addEventListener('change', function() {
+      sortOrder    = this.value;
+      visibleCount = PAGE_SIZE;
+      render();
+    });
+
+    document.getElementById('show-more-btn').addEventListener('click', () => {
+      visibleCount += PAGE_SIZE;
+      render();
+    });
+
+    // ── Init ──
+    render();
+  </script>
+
+</body>
+</html>

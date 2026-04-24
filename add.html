@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Task — Clien-t-odo-list</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="page-wrapper">
+
+    <!-- ── Navigation ── -->
+    <nav class="navbar">
+      <div class="container">
+        <div class="navbar-inner">
+          <a href="index.html" class="nav-brand">
+            <span class="brand-icon">✅</span>
+            Clien-t-odo-list
+          </a>
+          <ul class="nav-links">
+            <li><a href="index.html"  class="nav-link">🏠 Home</a></li>
+            <li><a href="add.html"    class="nav-link">➕ Add Task</a></li>
+            <li><a href="todos.html"  class="nav-link">📋 My Tasks</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ── Main ── -->
+    <main>
+      <div class="container">
+
+        <!-- Page Header -->
+        <div class="page-header">
+          <h1>➕ Add a New Task</h1>
+          <p>Fill in the details below. Only the title is required — everything else helps you stay organised.</p>
+        </div>
+
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;align-items:start;" class="add-cols">
+
+          <!-- Add Form -->
+          <div class="card">
+            <form id="add-form" novalidate>
+
+              <!-- Title -->
+              <div class="form-group">
+                <label class="form-label" for="title">
+                  Task Title <span class="required">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="title"
+                  class="form-control"
+                  placeholder="e.g. Send project proposal to client"
+                  maxlength="120"
+                  autocomplete="off"
+                >
+                <div class="char-counter" id="title-counter">0 / 120</div>
+                <div class="form-error" id="title-error">Please enter a task title.</div>
+              </div>
+
+              <!-- Description -->
+              <div class="form-group">
+                <label class="form-label" for="description">Description / Notes</label>
+                <textarea
+                  id="description"
+                  class="form-control"
+                  placeholder="Optional — add any extra context, links or notes here…"
+                  maxlength="600"
+                ></textarea>
+                <div class="char-counter" id="desc-counter">0 / 600</div>
+              </div>
+
+              <!-- Priority & Category -->
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="priority">Priority</label>
+                  <select id="priority" class="form-control">
+                    <option value="low">🟢 Low</option>
+                    <option value="medium" selected>🟡 Medium</option>
+                    <option value="high">🔴 High</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="category">Category / Tag</label>
+                  <input
+                    type="text"
+                    id="category"
+                    class="form-control"
+                    placeholder="e.g. Work, Personal"
+                    maxlength="40"
+                    list="category-suggestions"
+                    autocomplete="off"
+                  >
+                  <datalist id="category-suggestions"></datalist>
+                  <div class="form-hint">Leave blank or pick a category to keep tasks grouped.</div>
+                </div>
+              </div>
+
+              <!-- Due Date -->
+              <div class="form-group">
+                <label class="form-label" for="due-date">Due Date</label>
+                <input type="date" id="due-date" class="form-control">
+                <div class="form-hint">Optional — setting a due date lets you see overdue and upcoming reminders.</div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.5rem;">
+                <button type="submit" class="btn btn-primary" style="flex:1;">✅ Save Task</button>
+                <button type="button" id="save-another-btn" class="btn btn-outline" style="flex:1;">💾 Save &amp; Add Another</button>
+                <a href="todos.html" class="btn btn-outline">📋 View All Tasks</a>
+              </div>
+
+            </form>
+          </div>
+
+          <!-- Side Panel: Tips -->
+          <div style="display:flex;flex-direction:column;gap:1rem;">
+
+            <div class="card">
+              <div class="card-title">🗂️ Existing Categories</div>
+              <div id="existing-categories" style="display:flex;flex-wrap:wrap;gap:.4rem;">
+                <span style="font-size:.82rem;color:var(--text-muted);">No categories yet</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">💡 Tips</div>
+              <ul style="display:flex;flex-direction:column;gap:.6rem;padding-left:1rem;list-style:disc;font-size:.83rem;color:var(--text-muted);">
+                <li>Keep the title short and actionable — start with a verb (<em>Send, Write, Call…</em>).</li>
+                <li>Use the description for extra context so you don't have to remember everything.</li>
+                <li>Set <strong style="color:var(--prio-high);">High</strong> priority only for tasks that are urgent and important.</li>
+                <li>Always add a due date if there's a real deadline — it unlocks the overdue warning.</li>
+                <li>Categories like <em>Work</em> or <em>Personal</em> make filtering on the task list much faster.</li>
+              </ul>
+            </div>
+
+            <div class="card" id="preview-card" style="display:none;">
+              <div class="card-title">👁️ Preview</div>
+              <div id="preview-content"></div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <div class="container">
+        <p>Clien-t-odo-list &mdash; built with HTML, CSS &amp; JavaScript &bull; data stored locally in your browser</p>
+      </div>
+    </footer>
+
+  </div><!-- end page-wrapper -->
+
+  <script src="js/app.js"></script>
+  <script>
+    // ── Page Script: Add Task ──
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g,'&amp;')
+        .replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;')
+        .replace(/'/g,'&#39;');
+    }
+
+    // ── Character counters ──
+    function wireCounter(inputId, counterId, max, nearPct) {
+      const el  = document.getElementById(inputId);
+      const ctr = document.getElementById(counterId);
+      function update() {
+        const len = el.value.length;
+        ctr.textContent = `${len} / ${max}`;
+        ctr.classList.toggle('near-limit', len >= max * nearPct && len < max);
+        ctr.classList.toggle('at-limit',   len >= max);
+      }
+      el.addEventListener('input', update);
+      update();
+    }
+
+    wireCounter('title',       'title-counter', 120, 0.85);
+    wireCounter('description', 'desc-counter',  600, 0.9);
+
+    // ── Live preview ──
+    const VALID_PRIORITIES = ['high', 'medium', 'low'];
+
+    function updatePreview() {
+      const title = document.getElementById('title').value.trim();
+      const card  = document.getElementById('preview-card');
+      if (!title) { card.style.display = 'none'; return; }
+      card.style.display = '';
+      const rawPrio = document.getElementById('priority').value;
+      const prio = VALID_PRIORITIES.includes(rawPrio) ? rawPrio : 'medium';
+      const cat  = document.getElementById('category').value.trim();
+      const due  = document.getElementById('due-date').value;
+
+      const previewEl = document.getElementById('preview-content');
+      // Build preview using DOM methods to avoid innerHTML injection
+      previewEl.textContent = '';
+      const item = document.createElement('div');
+      item.className = 'todo-item';
+      item.setAttribute('data-priority', prio);
+      item.style.cssText = `box-shadow:none;border-left:4px solid var(--prio-${prio})`;
+
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.className = 'todo-check';
+      check.disabled = true;
+
+      const body = document.createElement('div');
+      body.className = 'todo-body';
+
+      const titleEl = document.createElement('div');
+      titleEl.className = 'todo-title';
+      titleEl.textContent = title;
+
+      const meta = document.createElement('div');
+      meta.className = 'todo-meta';
+      // Priority badge (prio is whitelisted)
+      meta.insertAdjacentHTML('beforeend', priorityBadgeHtml(prio));
+      if (cat) {
+        const catBadge = document.createElement('span');
+        catBadge.className = 'badge badge-category';
+        catBadge.textContent = '🗂️ ' + cat;
+        meta.appendChild(catBadge);
+      }
+      // Due badge (date is from a date input — format is YYYY-MM-DD)
+      meta.insertAdjacentHTML('beforeend', dueBadgeHtml(due));
+
+      body.appendChild(titleEl);
+      body.appendChild(meta);
+      item.appendChild(check);
+      item.appendChild(body);
+      previewEl.appendChild(item);
+    }
+
+    ['title','priority','category','due-date','description'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updatePreview);
+    });
+
+    // ── Populate existing categories in datalist + side panel ──
+    function refreshCategories() {
+      const todos = loadTodos();
+      const cats  = [...new Set(todos.map(t => t.category).filter(Boolean))];
+      const dl    = document.getElementById('category-suggestions');
+      dl.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">`).join('');
+
+      const panel = document.getElementById('existing-categories');
+      if (cats.length === 0) {
+        panel.innerHTML = '<span style="font-size:.82rem;color:var(--text-muted);">No categories yet</span>';
+      } else {
+        panel.innerHTML = cats.map(c =>
+          `<button type="button" class="badge badge-category" style="cursor:pointer;" data-cat="${escapeHtml(c)}">🗂️ ${escapeHtml(c)}</button>`
+        ).join('');
+        panel.querySelectorAll('[data-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('category').value = btn.dataset.cat;
+            updatePreview();
+          });
+        });
+      }
+    }
+
+    refreshCategories();
+
+    // ── Set min date to today ──
+    document.getElementById('due-date').min = new Date().toISOString().split('T')[0];
+
+    // ── Save logic ──
+    function validateAndSave() {
+      const titleEl = document.getElementById('title');
+      const errEl   = document.getElementById('title-error');
+      if (!titleEl.value.trim()) {
+        errEl.classList.add('visible');
+        titleEl.focus();
+        return false;
+      }
+      errEl.classList.remove('visible');
+      addTodo({
+        title:       titleEl.value,
+        description: document.getElementById('description').value,
+        priority:    document.getElementById('priority').value,
+        category:    document.getElementById('category').value,
+        dueDate:     document.getElementById('due-date').value,
+      });
+      return true;
+    }
+
+    document.getElementById('add-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      if (!validateAndSave()) return;
+      showToast('Task saved! Redirecting…', 'success');
+      setTimeout(() => { window.location.href = 'todos.html'; }, 800);
+    });
+
+    document.getElementById('save-another-btn').addEventListener('click', function() {
+      if (!validateAndSave()) return;
+      // Reset form
+      document.getElementById('add-form').reset();
+      document.getElementById('title-counter').textContent = '0 / 120';
+      document.getElementById('desc-counter').textContent  = '0 / 600';
+      document.getElementById('preview-card').style.display = 'none';
+      document.getElementById('due-date').min = new Date().toISOString().split('T')[0];
+      refreshCategories();
+      showToast('Task saved! Add another.', 'success');
+      document.getElementById('title').focus();
+    });
+  </script>
+
+  <style>
+    @media (max-width: 700px) {
+      .add-cols { grid-template-columns: 1fr !important; }
+    }
+  </style>
+
+</body>
+</html>
